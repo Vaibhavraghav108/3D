@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Off-Axis Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="webcam-container">
+  <video id="video" autoplay muted playsinline></video>
+  <canvas id="face-canvas"></canvas>
+</div>
+<canvas id="canvas"></canvas>
+
+<!-- Settings Button -->
+<button id="settings-btn" class="settings-btn" title="Settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+  </svg>
+</button>
+
+<!-- Fullscreen Button -->
+<button id="fullscreen-btn" class="fullscreen-btn" title="Toggle Fullscreen">
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+  </svg>
+</button>
+
+<!-- Rotation Sidebar -->
+<div class="rotation-sidebar" id="rotation-sidebar">
+  <div class="rotation-label top">360°</div>
+  <div class="rotation-track" id="rotation-track">
+    <div class="rotation-track-fill" id="rotation-track-fill"></div>
+    <div class="rotation-handle" id="rotation-handle">
+      <div class="handle-line"></div>
+    </div>
+  </div>
+  <div class="rotation-label bottom">0°</div>
+  <div class="rotation-value" id="rotation-value">0°</div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="modal-close">&times;</button>
+    
+    <h2>Parallax Calibration</h2>
+    <p class="modal-desc">To create the best head-tracked parallax effect, we need to calibrate your screen dimensions and viewing distance.</p>
+    
+    <div class="settings-list">
+      <div class="setting-item">
+        <span class="setting-icon">📏</span>
+        <span>Ruler or measuring tape</span>
+      </div>
+      <div class="setting-item">
+        <span class="setting-icon">🖥️</span>
+        <span>Screen dimensions</span>
+      </div>
+      <div class="setting-item">
+        <span class="setting-icon">👁️</span>
+        <span>Distance from screen</span>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <h3>Grid Settings</h3>
+    
+    <div class="setting-row">
+      <label>Grid Color</label>
+      <input type="color" id="grid-color" value="#666666">
+    </div>
+    
+    <div class="setting-row">
+      <label>Grid Opacity</label>
+      <input type="range" id="grid-opacity" min="0" max="100" value="50">
+      <span id="grid-opacity-val">50%</span>
+    </div>
+    
+    <div class="setting-row">
+      <label>Grid Divisions</label>
+      <input type="range" id="grid-divisions" min="4" max="20" value="15">
+      <span id="grid-divisions-val">15</span>
+    </div>
+
+    <div class="setting-row">
+      <label>Room Depth</label>
+      <input type="range" id="room-depth" min="15" max="60" value="35">
+      <span id="room-depth-val">35</span>
+    </div>
+
+    <h3>Parallax Settings</h3>
+    
+    <div class="setting-row">
+      <label>Sensitivity</label>
+      <input type="range" id="parallax-sensitivity" min="1" max="10" value="3">
+      <span id="parallax-sensitivity-val">3</span>
+    </div>
+    
+    <div class="setting-row">
+      <label>Smoothing</label>
+      <input type="range" id="parallax-smoothing" min="1" max="20" value="10">
+      <span id="parallax-smoothing-val">10</span>
+    </div>
+
+    <div class="setting-row">
+      <label>Model Rotation Speed</label>
+      <input type="range" id="rotation-speed" min="0" max="20" value="5">
+      <span id="rotation-speed-val">5</span>
+    </div>
+
+    <div class="setting-row">
+      <label>Auto Rotate Model</label>
+      <label class="toggle-switch">
+        <input type="checkbox" id="auto-rotate" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <h3>Model Settings</h3>
+    
+    <div class="setting-row">
+      <label>Select Model</label>
+      <select id="model-name" class="model-select">
+        <option value="inverted_spear_of_heaven.glb" selected>Inverted Spear of Heaven</option>
+        <option value="day_2_optical_illusions.glb">Day 2 Optical Illusions</option>
+        <option value="just_a_girl.glb">Just a Girl</option>
+        <option value="canvas_shoe.glb">Canvas Shoe</option>
+      </select>
+    </div>
+    
+    <div class="setting-row">
+      <label>Model Size</label>
+      <input type="range" id="model-scale" min="2" max="30" value="10">
+      <span id="model-scale-val">1.0x</span>
+    </div>
+    
+    <div class="setting-row">
+      <label>Position X</label>
+      <input type="range" id="model-pos-x" min="-50" max="50" value="0">
+      <span id="model-pos-x-val">0.0</span>
+    </div>
+    
+    <div class="setting-row">
+      <label>Position Y</label>
+      <input type="range" id="model-pos-y" min="-50" max="50" value="0">
+      <span id="model-pos-y-val">0.0</span>
+    </div>
+    
+    <div class="setting-row">
+      <label>Position Z</label>
+      <input type="range" id="model-pos-z" min="-50" max="50" value="-20">
+      <span id="model-pos-z-val">-2.0</span>
+    </div>
+
+    <h3>Position Controller</h3>
+    <p class="modal-desc">Drag the crosshair to move the model (X/Y axis)</p>
+    
+    <div class="position-pad-container">
+      <div class="position-pad" id="position-pad">
+        <div class="position-grid-line horizontal"></div>
+        <div class="position-grid-line vertical"></div>
+        <div class="position-crosshair" id="position-crosshair">
+          <div class="crosshair-line horizontal"></div>
+          <div class="crosshair-line vertical"></div>
+          <div class="crosshair-dot"></div>
+        </div>
+      </div>
+      <div class="position-labels">
+        <span class="pos-label left">-X</span>
+        <span class="pos-label right">+X</span>
+        <span class="pos-label top">+Y</span>
+        <span class="pos-label bottom">-Y</span>
+      </div>
+      <button class="btn-reset-position" id="reset-position">Reset Position</button>
+    </div>
+    
+    <button class="btn-load-model" id="load-model-btn">Load Model</button>
+
+    <div class="modal-buttons">
+      <button class="btn-primary" id="apply-settings">Apply</button>
+      <button class="btn-secondary" id="reset-settings">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js (older version that works with script tags) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+<!-- MediaPipe -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<script src="main.js"></script>
+</body>
+</html>
